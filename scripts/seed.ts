@@ -72,6 +72,8 @@ async function seed() {
 
   // Drop and recreate tables for a clean seed
   sqlite.exec(`
+    DROP TABLE IF EXISTS bookmarks;
+    DROP TABLE IF EXISTS notes;
     DROP TABLE IF EXISTS comments;
     DROP TABLE IF EXISTS course_ratings;
     DROP TABLE IF EXISTS video_watch_events;
@@ -2001,6 +2003,59 @@ This course is still in draft while the cluster examples are rewritten against t
     `Created ${countRows(schema.comments)} lesson comments across ${countRows(schema.comments, isNull(schema.comments.parentId))} threads.`
   );
 
+  // ─── Bookmarks and Notes ───
+  // Only enrolled students have either. Emma has several of both, so the
+  // Saved page has an order to show; James has a note on one of the same lessons.
+
+  db.insert(schema.bookmarks)
+    .values([
+      {
+        userId: students[0].id,
+        lessonId: course1LessonIds[2],
+        createdAt: daysAgo(12),
+      },
+      {
+        userId: students[0].id,
+        lessonId: course1LessonIds[4],
+        createdAt: daysAgo(3),
+      },
+      {
+        userId: students[1].id,
+        lessonId: course1LessonIds[3],
+        createdAt: daysAgo(5),
+      },
+    ])
+    .run();
+  db.insert(schema.notes)
+    .values([
+      {
+        userId: students[0].id,
+        lessonId: course1LessonIds[2],
+        body: "Use `npx tsc`, not a global install.\n\n# Keeps the version pinned to the project",
+        createdAt: daysAgo(29),
+        updatedAt: daysAgo(2),
+      },
+      {
+        userId: students[0].id,
+        lessonId: course1LessonIds[3],
+        body: "Rewatch the strict mode part before starting the next module.",
+        createdAt: daysAgo(10),
+        updatedAt: daysAgo(10),
+      },
+      {
+        userId: students[1].id,
+        lessonId: course1LessonIds[2],
+        body: "Ask at work which compiler version we are on.",
+        createdAt: daysAgo(6),
+        updatedAt: daysAgo(6),
+      },
+    ])
+    .run();
+
+  console.log(
+    `Created ${countRows(schema.bookmarks)} bookmarks and ${countRows(schema.notes)} notes.`
+  );
+
   // ─── Lesson Progress ───
 
   // Helper to mark lessons as complete
@@ -2847,6 +2902,9 @@ This course is still in draft while the cluster examples are rewritten against t
   console.log(`  Enrollments: ${countRows(schema.enrollments)}`);
   console.log(`  Course ratings: ${countRows(schema.courseRatings)}`);
   console.log(`  Lesson comments: ${countRows(schema.comments)}`);
+  console.log(
+    `  Bookmarks: ${countRows(schema.bookmarks)}, notes: ${countRows(schema.notes)}`
+  );
   console.log(
     `  Lesson progress: ${countRows(schema.lessonProgress)} (${countRows(schema.lessonProgress, eq(schema.lessonProgress.status, LessonProgressStatus.Completed))} completed)`
   );
