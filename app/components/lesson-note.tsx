@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useFetcher } from "react-router";
 import { Check, Lock, NotebookPen } from "lucide-react";
 import { Button } from "~/components/ui/button";
@@ -19,6 +19,7 @@ type SavedNote = { body: string; updatedAt: string } | null;
  */
 export function LessonNote({ note }: { note: SavedNote }) {
   const fetcher = useFetcher<{ ok: boolean; error?: string }>();
+  const id = useId();
   const [draft, setDraft] = useState(note?.body ?? "");
   const [sentDraft, setSentDraft] = useState(draft);
   const error = fetcher.data?.error;
@@ -33,7 +34,7 @@ export function LessonNote({ note }: { note: SavedNote }) {
   return (
     <Card className="mb-8 py-0">
       <CardContent className="p-6">
-        <NoteHeader />
+        <NoteHeader headingId={`${id}-heading`} />
 
         <fetcher.Form
           method="post"
@@ -46,23 +47,26 @@ export function LessonNote({ note }: { note: SavedNote }) {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Jot down what you want to remember from this lesson..."
-            aria-label="Your notes"
+            aria-labelledby={`${id}-heading`}
+            aria-describedby={`${id}-status ${id}-count`}
             aria-invalid={noteDraft.tooLong || undefined}
             className="min-h-32 resize-y"
           />
 
-          <NoteActions noteDraft={noteDraft} />
+          <NoteActions noteDraft={noteDraft} id={id} />
         </fetcher.Form>
       </CardContent>
     </Card>
   );
 }
 
-function NoteHeader() {
+function NoteHeader({ headingId }: { headingId: string }) {
   return (
     <div className="mb-4 flex items-center gap-2">
       <NotebookPen className="size-5 text-primary" />
-      <h2 className="text-xl font-semibold">Your notes</h2>
+      <h2 id={headingId} className="text-xl font-semibold">
+        Your notes
+      </h2>
       <span className="ml-auto flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
         <Lock className="size-3" />
         Only you can see these
@@ -71,15 +75,18 @@ function NoteHeader() {
   );
 }
 
-function NoteActions({ noteDraft }: { noteDraft: NoteDraft }) {
+function NoteActions({ noteDraft, id }: { noteDraft: NoteDraft; id: string }) {
   const { length, max, tooLong, canSave, status } = noteDraft;
   return (
     <div className="flex items-center gap-3">
       <Button type="submit" size="sm" disabled={!canSave}>
         {status.kind === "saving" ? "Saving..." : "Save note"}
       </Button>
-      <NoteStatus status={status} />
+      <output id={`${id}-status`} aria-live="polite">
+        <NoteStatus status={status} />
+      </output>
       <span
+        id={`${id}-count`}
         className={cn(
           "ml-auto text-xs",
           tooLong ? "text-destructive" : "text-muted-foreground"
