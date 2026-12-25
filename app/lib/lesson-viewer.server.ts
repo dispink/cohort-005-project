@@ -16,8 +16,6 @@ import { renderComment } from "~/lib/comment-markdown.server";
 import { markdown, type Markdown } from "~/lib/text";
 import type { RenderedComment } from "~/components/comment-thread";
 
-// The lesson viewer route's queries, moved out of the route file unchanged.
-
 type CommentAuthor = {
   id: number;
   name: string;

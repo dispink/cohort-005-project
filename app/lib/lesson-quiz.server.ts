@@ -8,9 +8,6 @@ import {
 } from "~/db/schema";
 import { and, desc, eq } from "drizzle-orm";
 
-// The lesson viewer route's quiz queries and scoring, moved out of the route
-// file unchanged.
-
 function getQuizByLessonId(lessonId: number) {
   return db.select().from(quizzes).where(eq(quizzes.lessonId, lessonId)).get();
 }
