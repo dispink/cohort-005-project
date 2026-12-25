@@ -1,0 +1,67 @@
+import { MAX_NOTE_LENGTH } from "~/lib/notes";
+
+export type NoteDraftStatus =
+  | { kind: "saving" }
+  | { kind: "error"; message: string }
+  | { kind: "too-long" }
+  | { kind: "unsaved" }
+  | { kind: "saved"; updatedAt: string }
+  | { kind: "empty" };
+
+export type NoteDraftInput = {
+  draft: string;
+  saved: { body: string; updatedAt: string } | null;
+  saving: boolean;
+  error?: string;
+};
+
+export type NoteDraft = {
+  length: number;
+  max: number;
+  tooLong: boolean;
+  canSave: boolean;
+  status: NoteDraftStatus;
+};
+
+export function describeDraft({
+  draft,
+  saved,
+  saving,
+  error,
+}: NoteDraftInput): NoteDraft {
+  // The server trims before it stores, so compare trimmed text: trailing
+  // whitespace alone is not an unsaved change.
+  const trimmed = draft.trim();
+  const tooLong = trimmed.length > MAX_NOTE_LENGTH;
+  const changed = trimmed !== (saved?.body ?? "");
+  const canSave = !saving && !tooLong && changed && trimmed.length > 0;
+
+  return {
+    length: draft.length,
+    max: MAX_NOTE_LENGTH,
+    tooLong,
+    canSave,
+    status: statusOf({ saving, error, tooLong, changed, saved }),
+  };
+}
+
+function statusOf({
+  saving,
+  error,
+  tooLong,
+  changed,
+  saved,
+}: {
+  saving: boolean;
+  error?: string;
+  tooLong: boolean;
+  changed: boolean;
+  saved: NoteDraftInput["saved"];
+}): NoteDraftStatus {
+  if (saving) return { kind: "saving" };
+  if (error) return { kind: "error", message: error };
+  if (tooLong) return { kind: "too-long" };
+  if (changed) return { kind: "unsaved" };
+  if (saved) return { kind: "saved", updatedAt: saved.updatedAt };
+  return { kind: "empty" };
+}
