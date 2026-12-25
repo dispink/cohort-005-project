@@ -29,10 +29,10 @@ describe("describeNoteDraft", () => {
     expect(result.status).toEqual({ kind: "empty" });
   });
 
-  it("does not offer to save a cleared note, which the server would reject", () => {
+  it("does not offer to save a cleared note, which the server would reject, and says so", () => {
     const result = describeNoteDraft({ draft: "  ", saved, saving: false });
     expect(result.canSave).toBe(false);
-    expect(result.status).toEqual({ kind: "unsaved" });
+    expect(result.status).toEqual({ kind: "cleared" });
   });
 
   it("lets a new note be saved", () => {

@@ -4,6 +4,7 @@ export type NoteDraftStatus =
   | { kind: "saving" }
   | { kind: "error"; message: string }
   | { kind: "too-long" }
+  | { kind: "cleared" }
   | { kind: "unsaved" }
   | { kind: "saved"; updatedAt: string }
   | { kind: "empty" };
@@ -36,7 +37,8 @@ export function describeDraft({
   const trimmed = draft.trim();
   const tooLong = trimmed.length > MAX_NOTE_LENGTH;
   const changed = trimmed !== (saved?.body ?? "");
-  const canSave = !saving && !tooLong && changed && trimmed.length > 0;
+  const blank = trimmed.length === 0;
+  const canSave = !saving && !tooLong && changed && !blank;
 
   return {
     length: trimmed.length,
@@ -49,6 +51,7 @@ export function describeDraft({
       // it, the error no longer applies.
       error: error?.draft === draft ? error.message : undefined,
       tooLong,
+      cleared: blank && saved !== null,
       changed,
       saved,
     }),
@@ -59,18 +62,21 @@ function statusOf({
   saving,
   error,
   tooLong,
+  cleared,
   changed,
   saved,
 }: {
   saving: boolean;
   error?: string;
   tooLong: boolean;
+  cleared: boolean;
   changed: boolean;
   saved: NoteDraftInput["saved"];
 }): NoteDraftStatus {
   if (saving) return { kind: "saving" };
   if (error) return { kind: "error", message: error };
   if (tooLong) return { kind: "too-long" };
+  if (cleared) return { kind: "cleared" };
   if (changed) return { kind: "unsaved" };
   if (saved) return { kind: "saved", updatedAt: saved.updatedAt };
   return { kind: "empty" };

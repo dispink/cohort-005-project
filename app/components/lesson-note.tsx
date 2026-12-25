@@ -101,6 +101,12 @@ function NoteStatus({ status }: { status: NoteDraftStatus }) {
       );
     case "too-long":
       return <span className="text-xs text-destructive">Too long to save</span>;
+    case "cleared":
+      return (
+        <span className="text-xs text-muted-foreground">
+          Write something before saving your note
+        </span>
+      );
     case "unsaved":
       return (
         <span className="text-xs text-muted-foreground">Unsaved changes</span>
