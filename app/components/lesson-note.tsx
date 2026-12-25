@@ -9,15 +9,14 @@ import {
   describeNoteDraft,
   type NoteDraft,
   type NoteDraftStatus,
+  type SavedNote,
 } from "~/modules/lesson-notes";
-
-type SavedNote = { body: string; updatedAt: string } | null;
 
 /**
  * The Student's private note for a lesson. Laid out like the Questions &
  * Discussion card so the two read as one set of lesson tools.
  */
-export function LessonNote({ note }: { note: SavedNote }) {
+export function LessonNote({ note }: { note: SavedNote | null }) {
   const fetcher = useFetcher<{ ok: boolean; error?: string }>();
   const id = useId();
   const [draft, setDraft] = useState(note?.body ?? "");

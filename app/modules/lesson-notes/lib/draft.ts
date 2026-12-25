@@ -9,9 +9,11 @@ export type NoteDraftStatus =
   | { kind: "saved"; updatedAt: string }
   | { kind: "empty" };
 
+export type SavedNote = { body: string; updatedAt: string };
+
 export type NoteDraftInput = {
   draft: string;
-  saved: { body: string; updatedAt: string } | null;
+  saved: SavedNote | null;
   saving: boolean;
   // The server's error from the last save, and the draft that save sent.
   error?: { message: string; draft: string };

@@ -4,7 +4,12 @@ import {
   type NoteDraftInput,
 } from "./lib/draft";
 
-export type { NoteDraft, NoteDraftInput, NoteDraftStatus } from "./lib/draft";
+export type {
+  NoteDraft,
+  NoteDraftInput,
+  NoteDraftStatus,
+  SavedNote,
+} from "./lib/draft";
 
 /**
  * What the note editor should show for the text the Student has typed:
