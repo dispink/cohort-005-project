@@ -86,6 +86,14 @@ describe("describeNoteDraft", () => {
     expect(result.canSave).toBe(true);
   });
 
+  it("counts the trimmed text, which is what the limit applies to", () => {
+    const draft = `${"a".repeat(MAX_NOTE_LENGTH)}\n  `;
+    const result = describeNoteDraft({ draft, saved: null, saving: false });
+    expect(result.length).toBe(MAX_NOTE_LENGTH);
+    expect(result.tooLong).toBe(false);
+    expect(result.canSave).toBe(true);
+  });
+
   it("blocks a note over the limit", () => {
     const draft = "a".repeat(MAX_NOTE_LENGTH + 1);
     const result = describeNoteDraft({ draft, saved: null, saving: false });

@@ -29,15 +29,16 @@ export function describeDraft({
   saving,
   error,
 }: NoteDraftInput): NoteDraft {
-  // The server trims before it stores, so compare trimmed text: trailing
-  // whitespace alone is not an unsaved change.
+  // The server trims before it stores and checks the limit on trimmed text,
+  // so count and compare trimmed text: trailing whitespace alone is neither
+  // an unsaved change nor what makes a note too long.
   const trimmed = draft.trim();
   const tooLong = trimmed.length > MAX_NOTE_LENGTH;
   const changed = trimmed !== (saved?.body ?? "");
   const canSave = !saving && !tooLong && changed && trimmed.length > 0;
 
   return {
-    length: draft.length,
+    length: trimmed.length,
     max: MAX_NOTE_LENGTH,
     tooLong,
     canSave,
