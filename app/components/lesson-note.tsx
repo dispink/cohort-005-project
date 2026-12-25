@@ -7,6 +7,7 @@ import { Textarea } from "~/components/ui/textarea";
 import { cn, formatRelativeTime } from "~/lib/utils";
 import {
   describeNoteDraft,
+  type NoteDraft,
   type NoteDraftStatus,
 } from "~/modules/lesson-notes";
 
@@ -19,26 +20,26 @@ type SavedNote = { body: string; updatedAt: string } | null;
 export function LessonNote({ note }: { note: SavedNote }) {
   const fetcher = useFetcher<{ ok: boolean; error?: string }>();
   const [draft, setDraft] = useState(note?.body ?? "");
-  const { length, max, tooLong, canSave, status } = describeNoteDraft({
+  const [sentDraft, setSentDraft] = useState(draft);
+  const error = fetcher.data?.error;
+  const noteDraft = describeNoteDraft({
     draft,
     saved: note,
     saving: fetcher.state !== "idle",
-    error: fetcher.data?.error,
+    error:
+      error === undefined ? undefined : { message: error, draft: sentDraft },
   });
 
   return (
     <Card className="mb-8 py-0">
       <CardContent className="p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <NotebookPen className="size-5 text-primary" />
-          <h2 className="text-xl font-semibold">Your notes</h2>
-          <span className="ml-auto flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
-            <Lock className="size-3" />
-            Only you can see these
-          </span>
-        </div>
+        <NoteHeader />
 
-        <fetcher.Form method="post" className="space-y-2">
+        <fetcher.Form
+          method="post"
+          className="space-y-2"
+          onSubmit={() => setSentDraft(draft)}
+        >
           <input type="hidden" name="intent" value="save-note" />
           <Textarea
             name="body"
@@ -46,27 +47,47 @@ export function LessonNote({ note }: { note: SavedNote }) {
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Jot down what you want to remember from this lesson..."
             aria-label="Your notes"
-            aria-invalid={tooLong || undefined}
+            aria-invalid={noteDraft.tooLong || undefined}
             className="min-h-32 resize-y"
           />
 
-          <div className="flex items-center gap-3">
-            <Button type="submit" size="sm" disabled={!canSave}>
-              {status.kind === "saving" ? "Saving..." : "Save note"}
-            </Button>
-            <NoteStatus status={status} />
-            <span
-              className={cn(
-                "ml-auto text-xs",
-                tooLong ? "text-destructive" : "text-muted-foreground"
-              )}
-            >
-              {length} / {max}
-            </span>
-          </div>
+          <NoteActions noteDraft={noteDraft} />
         </fetcher.Form>
       </CardContent>
     </Card>
+  );
+}
+
+function NoteHeader() {
+  return (
+    <div className="mb-4 flex items-center gap-2">
+      <NotebookPen className="size-5 text-primary" />
+      <h2 className="text-xl font-semibold">Your notes</h2>
+      <span className="ml-auto flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
+        <Lock className="size-3" />
+        Only you can see these
+      </span>
+    </div>
+  );
+}
+
+function NoteActions({ noteDraft }: { noteDraft: NoteDraft }) {
+  const { length, max, tooLong, canSave, status } = noteDraft;
+  return (
+    <div className="flex items-center gap-3">
+      <Button type="submit" size="sm" disabled={!canSave}>
+        {status.kind === "saving" ? "Saving..." : "Save note"}
+      </Button>
+      <NoteStatus status={status} />
+      <span
+        className={cn(
+          "ml-auto text-xs",
+          tooLong ? "text-destructive" : "text-muted-foreground"
+        )}
+      >
+        {length} / {max}
+      </span>
+    </div>
   );
 }
 

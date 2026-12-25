@@ -12,7 +12,8 @@ export type NoteDraftInput = {
   draft: string;
   saved: { body: string; updatedAt: string } | null;
   saving: boolean;
-  error?: string;
+  // The server's error from the last save, and the draft that save sent.
+  error?: { message: string; draft: string };
 };
 
 export type NoteDraft = {
@@ -42,7 +43,15 @@ export function describeDraft({
     max: MAX_NOTE_LENGTH,
     tooLong,
     canSave,
-    status: statusOf({ saving, error, tooLong, changed, saved }),
+    status: statusOf({
+      saving,
+      // An error describes the draft that was sent; once the Student edits
+      // it, the error no longer applies.
+      error: error?.draft === draft ? error.message : undefined,
+      tooLong,
+      changed,
+      saved,
+    }),
   };
 }
 

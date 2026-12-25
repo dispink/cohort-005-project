@@ -110,13 +110,24 @@ describe("describeNoteDraft", () => {
   });
 
   it("shows the server's error over the other states", () => {
+    const draft = "a".repeat(MAX_NOTE_LENGTH + 1);
     const result = describeNoteDraft({
-      draft: "a".repeat(MAX_NOTE_LENGTH + 1),
+      draft,
       saved,
       saving: false,
-      error: "Not saved",
+      error: { message: "Not saved", draft },
     });
     expect(result.status).toEqual({ kind: "error", message: "Not saved" });
+  });
+
+  it("drops the error once the draft it was about has been edited", () => {
+    const result = describeNoteDraft({
+      draft: "edited after the failed save",
+      saved,
+      saving: false,
+      error: { message: "Not saved", draft: "what was sent" },
+    });
+    expect(result.status).toEqual({ kind: "unsaved" });
   });
 
   it("lets saving win over a stale error", () => {
@@ -124,7 +135,7 @@ describe("describeNoteDraft", () => {
       draft: "x",
       saved,
       saving: true,
-      error: "old",
+      error: { message: "old", draft: "x" },
     });
     expect(result.status).toEqual({ kind: "saving" });
   });
