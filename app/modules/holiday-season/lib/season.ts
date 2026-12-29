@@ -78,7 +78,8 @@ export function seasonAt(now: Date): HolidaySeason {
     return {
       active: true,
       occasion: "christmas",
-      headline: "Season's greetings,",
+      headline:
+        day === CHRISTMAS_DAY ? "Merry Christmas," : "Season's greetings,",
       subheadline: `get ready for ${nextYear}`,
       countdown: countdownTo(
         now,

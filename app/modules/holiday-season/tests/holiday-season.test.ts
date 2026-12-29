@@ -68,7 +68,7 @@ describe("getHolidaySeason", () => {
       expect(season).toEqual({
         active: true,
         occasion: "christmas",
-        headline: "Season's greetings,",
+        headline: "Merry Christmas,",
         subheadline: "get ready for 2027",
         countdown: {
           label: "until 2027",
@@ -76,6 +76,11 @@ describe("getHolidaySeason", () => {
           timeLeft: { days: 7, hours: 0, minutes: 0, seconds: 0 },
         },
       });
+    });
+
+    it("says season's greetings once Christmas Day is over", () => {
+      const season = getHolidaySeason(at("2026-12-26T00:00:00"));
+      expect(season.active && season.headline).toBe("Season's greetings,");
     });
 
     it("has three days left on 29 December at midnight", () => {
