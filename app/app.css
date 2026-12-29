@@ -144,3 +144,66 @@
   width: 50%;
   animation: loading-bar-shimmer 1.2s ease-in-out infinite;
 }
+
+/* Holiday season on the landing page. Scoped to `.festive` on the landing
+   hero, so the rest of the app keeps its grey tokens. */
+.festive {
+  --primary: oklch(0.52 0.2 27);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.52 0.2 27);
+  --festive-green: oklch(0.5 0.13 152);
+}
+
+.dark .festive {
+  --primary: oklch(0.68 0.19 25);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.68 0.19 25);
+  --festive-green: oklch(0.72 0.15 152);
+}
+
+.festive-green {
+  color: var(--festive-green);
+}
+
+.festive-hero {
+  background:
+    radial-gradient(
+      ellipse at top left,
+      color-mix(in oklch, var(--primary) 14%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at bottom right,
+      color-mix(in oklch, var(--festive-green) 14%, transparent),
+      transparent 60%
+    );
+}
+
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -2rem, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--drift, 0), 40rem, 0) rotate(180deg);
+  }
+}
+
+.snowflake {
+  position: absolute;
+  top: 0;
+  color: oklch(0.72 0.08 235);
+  opacity: 0.6;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.dark .snowflake {
+  color: oklch(0.95 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    display: none;
+  }
+}
