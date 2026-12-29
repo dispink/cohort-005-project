@@ -17,6 +17,12 @@ describe("getHolidaySeason", () => {
     ])("is inactive on %s", (_, now) => {
       expect(getHolidaySeason(now)).toEqual({ active: false });
     });
+
+    it("returns the same value every time, so React state can skip a re-render", () => {
+      expect(getHolidaySeason(at("2026-07-01T12:00:00"))).toBe(
+        getHolidaySeason(at("2026-07-01T12:00:01"))
+      );
+    });
   });
 
   describe("1 to 24 December", () => {

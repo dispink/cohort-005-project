@@ -11,11 +11,11 @@ import {
 const TICK_MS = 1000;
 
 /**
- * The season at the visitor's local time, ticking every second. `null` until
- * the first effect runs: the server cannot know the visitor's date, so the
+ * The season at the browser's local time, ticking every second. `null` until
+ * the first effect runs: the server cannot know the browser's date, so the
  * server render and the first client render both show the everyday page.
  */
-export function useHolidaySeason(): HolidaySeason | null {
+function useHolidaySeason(): HolidaySeason | null {
   const [season, setSeason] = useState<HolidaySeason | null>(null);
 
   useEffect(() => {
@@ -28,14 +28,15 @@ export function useHolidaySeason(): HolidaySeason | null {
   return season;
 }
 
-export function LandingHero({ season }: { season: HolidaySeason | null }) {
+export function LandingHero() {
+  const season = useHolidaySeason();
   const festive = season?.active ? season : null;
 
   return (
     <section
       className={
         festive
-          ? "festive-hero relative overflow-hidden"
+          ? "festive festive-hero relative overflow-hidden"
           : "relative overflow-hidden"
       }
     >

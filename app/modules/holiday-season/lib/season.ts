@@ -48,8 +48,12 @@ function countdownTo(now: Date, target: Date, label: string): Countdown {
   return { label, target, timeLeft: timeLeftBetween(now, target) };
 }
 
+// One shared value, so a caller holding it in React state skips the re-render
+// when nothing changed.
+const INACTIVE: HolidaySeason = { active: false };
+
 // Every date is built with the local-time Date constructor, so the season
-// follows the visitor's own calendar, not the server's.
+// follows the browser's own calendar, not the server's.
 export function seasonAt(now: Date): HolidaySeason {
   const year = now.getFullYear();
   const month = now.getMonth();
@@ -94,5 +98,5 @@ export function seasonAt(now: Date): HolidaySeason {
     };
   }
 
-  return { active: false };
+  return INACTIVE;
 }

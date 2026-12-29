@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { CourseImage } from "~/components/course-image";
 import { DevUI } from "~/components/dev-ui";
-import { LandingHero, useHolidaySeason } from "~/components/landing-hero";
+import { LandingHero } from "~/components/landing-hero";
 import { getCurrentUserId, getDevCountry } from "~/lib/session";
 import { getCountryTierInfo, COUNTRIES } from "~/lib/ppp";
 import { eq, like, and, or, sql } from "drizzle-orm";
@@ -175,7 +175,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     countries,
   } = loaderData;
   const [isDark, setIsDark] = useState(false);
-  const season = useHolidaySeason();
 
   useEffect(() => {
     setIsDark(document.documentElement.classList.contains("dark"));
@@ -191,13 +190,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <div
-      className={
-        season?.active
-          ? "festive min-h-screen bg-background"
-          : "min-h-screen bg-background"
-      }
-    >
+    <div className="min-h-screen bg-background">
       <header className="border-b border-border">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link to="/" className="text-xl font-bold tracking-tight">
@@ -242,7 +235,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </header>
 
-      <LandingHero season={season} />
+      <LandingHero />
 
       <section className="border-y border-border bg-muted/50 py-16">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 sm:grid-cols-3">
