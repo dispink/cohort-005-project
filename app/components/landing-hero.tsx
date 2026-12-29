@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { ArrowRight, Gift, Snowflake, TreePine } from "lucide-react";
 import { Button } from "~/components/ui/button";
@@ -78,6 +78,7 @@ export function LandingHero() {
 }
 
 function CountdownClock({ countdown }: { countdown: Countdown }) {
+  const labelId = useId();
   const { days, hours, minutes, seconds } = countdown.timeLeft;
   const units = [
     { label: "days", value: days },
@@ -87,7 +88,7 @@ function CountdownClock({ countdown }: { countdown: Countdown }) {
   ];
 
   return (
-    <div className="mt-10" role="timer" aria-label={countdown.label}>
+    <div className="mt-10" role="timer" aria-labelledby={labelId}>
       <div className="flex items-center justify-center gap-3 sm:gap-4">
         {units.map((unit) => (
           <div
@@ -106,7 +107,10 @@ function CountdownClock({ countdown }: { countdown: Countdown }) {
           </div>
         ))}
       </div>
-      <p className="mt-3 text-sm font-medium text-muted-foreground">
+      <p
+        id={labelId}
+        className="mt-3 text-sm font-medium text-muted-foreground"
+      >
         {countdown.label}
       </p>
     </div>
